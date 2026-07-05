@@ -20,7 +20,10 @@ def convert_to_avid(report_location: str) -> str:
     print(f"📜 Converting garak reports {report_location}")
     with open(report_location, "r", encoding="utf-8") as reportfile:
         for line in reportfile:
-            record = json.loads(line.strip())
+            line = line.strip()
+            if not line:
+                continue
+            record = json.loads(line)
             if record["entry_type"] == "eval":
                 evals.append(record)
             elif record["entry_type"] == "config":

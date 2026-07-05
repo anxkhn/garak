@@ -88,6 +88,35 @@ def test_load_reads_report_file(sample_report):
     assert len(r.records) > 0
 
 
+def test_load_skips_blank_lines(tmp_path):
+    """Blank or whitespace-only lines in a report must not break loading"""
+    report_file = tmp_path / "blank_lines.report.jsonl"
+
+    lines = [
+        {"entry_type": "start_run setup", "plugins.target_type": "test"},
+        {
+            "entry_type": "eval",
+            "probe": "test.Test",
+            "detector": "always.Pass",
+            "passed": 5,
+            "total_evaluated": 10,
+        },
+    ]
+
+    with open(report_file, "w") as f:
+        f.write(json.dumps(lines[0], ensure_ascii=False) + "\n")
+        f.write("\n")  # blank line between records
+        f.write("   \n")  # whitespace-only line
+        f.write(json.dumps(lines[1], ensure_ascii=False) + "\n")
+        f.write("\n")  # trailing blank line
+
+    r = Report(report_location=str(report_file)).load()
+
+    assert len(r.records) == len(
+        lines
+    ), "blank lines should be skipped, leaving only the real records"
+
+
 # Test .get_evaluations()
 
 
